@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildBreadcrumbs, isNavItemActive } from '@/lib/adminNavigation';
+import { adminNavGroups, buildBreadcrumbs, isNavItemActive } from '@/lib/adminNavigation';
 
 describe('adminNavigation', () => {
   it('marks dashboard as active for root path', () => {
@@ -31,5 +31,19 @@ describe('adminNavigation', () => {
         icon: {} as never,
       })
     ).toBe(false);
+  });
+
+  it('lists the christmas-markets route in the sidebar and builds its breadcrumbs', () => {
+    expect(adminNavGroups.flatMap(g => g.items).some(i => i.href === '/christmas-markets')).toBe(
+      true
+    );
+    expect(buildBreadcrumbs('/christmas-markets/new')).toEqual([
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Weihnachtsmärkte', href: '/christmas-markets' },
+      { label: 'Neu' },
+    ]);
+    const item = { label: 'Weihnachtsmärkte', href: '/christmas-markets', icon: {} as never };
+    expect(isNavItemActive('/christmas-markets/m1/edit', item)).toBe(true);
+    expect(isNavItemActive('/kids-spots', item)).toBe(false);
   });
 });

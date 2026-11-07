@@ -50,6 +50,8 @@ import { CuratedSpotList } from '@/pages/curated-spots/CuratedSpotList';
 import { CuratedSpotForm } from '@/pages/curated-spots/CuratedSpotForm';
 import { CuratedSpotsUserRatingsSettingsPage } from '@/pages/curated-spots/CuratedSpotsUserRatingsSettingsPage';
 import { SpotKeywordManagement } from '@/pages/spot-keywords/SpotKeywordManagement';
+import { ChristmasMarketList } from '@/pages/christmas-markets/ChristmasMarketList';
+import { ChristmasMarketForm } from '@/pages/christmas-markets/ChristmasMarketForm';
 
 export function AppRoutes() {
   return (
@@ -117,6 +119,9 @@ export function AppRoutes() {
           <Route path="/curated-spots/new" element={<CuratedSpotForm />} />
           <Route path="/curated-spots/:id/edit" element={<CuratedSpotForm />} />
           <Route path="/spot-keywords" element={<SpotKeywordManagement />} />
+          <Route path="/christmas-markets" element={<ChristmasMarketList />} />
+          <Route path="/christmas-markets/new" element={<ChristmasMarketForm />} />
+          <Route path="/christmas-markets/:id/edit" element={<ChristmasMarketForm />} />
         </Route>
       </Route>
 

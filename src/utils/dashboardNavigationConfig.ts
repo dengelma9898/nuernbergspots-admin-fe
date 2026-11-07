@@ -20,6 +20,7 @@ import {
   MapPin,
   Sparkles,
   Star,
+  TreePine,
 } from 'lucide-react';
 
 export interface DashboardNavItem {
@@ -172,6 +173,12 @@ export const dashboardNavigationSections: DashboardNavSection[] = [
         title: 'Kuratierte Spots',
         description: 'Spots anlegen, bearbeiten, freigeben und Medien hochladen (eigene API)',
         href: '/curated-spots',
+      },
+      {
+        icon: TreePine,
+        title: 'Weihnachtsmärkte',
+        description: 'Weihnachtsmärkte anlegen, bearbeiten und per Feature-Flag anzeigen',
+        href: '/christmas-markets',
       },
       {
         icon: Star,

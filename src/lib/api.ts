@@ -60,6 +60,9 @@ export const endpoints = {
   curatedSpotImages: (id: string) => `/curated-spots/${id}/images`,
   curatedSpotVideo: (id: string) => `/curated-spots/${id}/video`,
   curatedSpotsUserRatingsSettings: '/curated-spots/settings/user-ratings',
+  christmasMarkets: '/christmas-markets',
+  christmasMarketById: (id: string) => `/christmas-markets/${encodeURIComponent(id)}`,
+  featureFlagByKey: (key: string) => `/feature-flags/${encodeURIComponent(key)}`,
   spotKeywords: '/spot-keywords',
   spotKeywordById: (id: string) => `/spot-keywords/${encodeURIComponent(id)}`,
   spotKeywordsSuggest: (q: string, limit?: number) => {

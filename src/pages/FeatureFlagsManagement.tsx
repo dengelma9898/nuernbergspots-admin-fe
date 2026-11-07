@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeft, Calendar, Settings } from 'lucide-react';
+import { ArrowLeft, Calendar, Settings, TreePine } from 'lucide-react';
 import { toast } from 'sonner';
 import { showUserFriendlyError, showSuccessMessage } from '@/utils/errorUtils';
 import { useBusinessEventsSettingsService } from '@/services/businessEventsSettingsService';
+import { useFeatureFlagService } from '@/services/featureFlagService';
+import { FEATURE_FLAG_KEYS } from '@/models/feature-flag';
 import { UserType } from '@/models/users';
 import { useUserService } from '@/services/userService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,9 +54,12 @@ const FeatureFlagsManagementSkeleton = () => (
 export function FeatureFlagsManagement() {
   const navigate = useNavigate();
   const businessEventsSettingsService = useBusinessEventsSettingsService();
+  const featureFlagService = useFeatureFlagService();
   const userService = useUserService();
   const { getUserId } = useAuth();
   const [businessEventsEnabled, setBusinessEventsEnabled] = useState<boolean | null>(null);
+  const [christmasMarketsEnabled, setChristmasMarketsEnabled] = useState<boolean | null>(null);
+  const [isUpdatingChristmasMarkets, setIsUpdatingChristmasMarkets] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [userRole, setUserRole] = useState<UserType | null>(null);
@@ -64,7 +69,17 @@ export function FeatureFlagsManagement() {
   }, []);
 
   const loadData = async () => {
-    await Promise.all([loadBusinessEventsSettings(), loadUserRole()]);
+    await Promise.all([loadBusinessEventsSettings(), loadChristmasMarketsFlag(), loadUserRole()]);
+  };
+
+  const loadChristmasMarketsFlag = async () => {
+    try {
+      const flag = await featureFlagService.getFlag(FEATURE_FLAG_KEYS.christmasMarkets);
+      setChristmasMarketsEnabled(flag.isEnabled);
+    } catch (error) {
+      console.error('Fehler beim Laden des Weihnachtsmärkte-Feature-Flags:', error);
+      showUserFriendlyError(error, toast, () => loadChristmasMarketsFlag(), 'generic');
+    }
   };
 
   const loadBusinessEventsSettings = async () => {
@@ -118,6 +133,36 @@ export function FeatureFlagsManagement() {
       showUserFriendlyError(error, toast, () => handleBusinessEventsToggle(newValue), 'generic');
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleChristmasMarketsToggle = async (newValue: boolean) => {
+    if (userRole !== UserType.SUPER_ADMIN) {
+      return;
+    }
+
+    if (isUpdatingChristmasMarkets) {
+      return;
+    }
+
+    try {
+      setIsUpdatingChristmasMarkets(true);
+      const flag = await featureFlagService.updateFlag(
+        FEATURE_FLAG_KEYS.christmasMarkets,
+        newValue
+      );
+      setChristmasMarketsEnabled(flag.isEnabled);
+      showSuccessMessage(toast, {
+        title: flag.isEnabled ? 'Weihnachtsmärkte aktiviert' : 'Weihnachtsmärkte deaktiviert',
+        description: flag.isEnabled
+          ? 'Die Weihnachtsmärkte werden jetzt in der App angezeigt.'
+          : 'Die Weihnachtsmärkte werden in der App ausgeblendet, bleiben im Admin aber pflegbar.',
+      });
+    } catch (error) {
+      console.error('Fehler beim Aktualisieren des Weihnachtsmärkte-Feature-Flags:', error);
+      showUserFriendlyError(error, toast, () => handleChristmasMarketsToggle(newValue), 'generic');
+    } finally {
+      setIsUpdatingChristmasMarkets(false);
     }
   };
 
@@ -209,6 +254,60 @@ export function FeatureFlagsManagement() {
                     checked={businessEventsEnabled ?? false}
                     onCheckedChange={handleBusinessEventsToggle}
                     disabled={isLoading || isUpdating}
+                  />
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Weihnachtsmärkte Feature Flag (zentrales Flag christmas-markets) */}
+        <Card className={cn(cardPreset, 'p-4 sm:p-6')}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <TreePine className="h-6 w-6 text-foreground" />
+                <div>
+                  <CardTitle className="text-lg font-semibold text-foreground">
+                    Weihnachtsmärkte
+                  </CardTitle>
+                  <CardDescription className="text-muted-foreground">
+                    Weihnachtsmärkte in der App anzeigen
+                  </CardDescription>
+                </div>
+              </div>
+              <Badge
+                className={cn(
+                  'px-3 py-1 text-xs font-semibold rounded-full border shrink-0',
+                  christmasMarketsEnabled
+                    ? 'bg-green-600/20 text-green-600 dark:text-green-400 border-green-600 dark:border-green-400'
+                    : 'bg-red-600/20 text-red-600 dark:text-red-400 border-red-600 dark:border-red-400'
+                )}
+              >
+                {christmasMarketsEnabled ? 'Aktiviert ✅' : 'Deaktiviert ❌'}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <p className="text-sm text-muted-foreground">
+                  Steuert Hero und Bereich im Entdecken-Hub der App; Märkte bleiben hier weiter
+                  pflegbar.
+                </p>
+                {!isSuperAdmin && (
+                  <p className="text-xs text-muted-foreground/70">
+                    Nur Super Admins können diese Einstellung ändern
+                  </p>
+                )}
+              </div>
+              {isSuperAdmin && (
+                <div className="flex items-center gap-3 shrink-0">
+                  <Switch
+                    checked={christmasMarketsEnabled ?? false}
+                    onCheckedChange={handleChristmasMarketsToggle}
+                    disabled={isLoading || isUpdatingChristmasMarkets}
+                    aria-label="Weihnachtsmärkte in der App anzeigen"
                   />
                 </div>
               )}

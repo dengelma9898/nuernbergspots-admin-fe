@@ -17,6 +17,7 @@ import {
   Sparkles,
   Star,
   Store,
+  TreePine,
   Tag,
   Tags,
   Users,
@@ -79,6 +80,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     title: 'Kuratierte Inhalte',
     items: [
       { label: 'Kuratierte Spots', href: '/curated-spots', icon: MapPin },
+      { label: 'Weihnachtsmärkte', href: '/christmas-markets', icon: TreePine },
       { label: 'Spot-Bewertungen', href: '/curated-spots/settings', icon: Star },
       { label: 'Spot-Keywords', href: '/spot-keywords', icon: Sparkles },
     ],
@@ -139,6 +141,7 @@ export const routeSegmentLabels: Record<string, string> = {
   'easter-egg-hunt': 'Ostereiersuche',
   'taxi-stands': 'Taxistandorte',
   'curated-spots': 'Kuratierte Spots',
+  'christmas-markets': 'Weihnachtsmärkte',
   settings: 'Einstellungen',
   'spot-keywords': 'Spot-Keywords',
   'image-editor': 'Bild-Editor',
