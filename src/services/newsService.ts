@@ -1,10 +1,18 @@
 import { useApi, endpoints } from '../lib/api';
 import { NewsItem, TextNewsItem, ImageNewsItem, PollNewsItem, Reaction } from '../models/news';
+import { NewsStats } from '../models/platform-stats';
 
 export function useNewsService() {
   const api = useApi();
 
   return {
+    /**
+     * Lädt aggregierte News-Statistiken (Beiträge und Views)
+     */
+    getStats: async (): Promise<NewsStats> => {
+      return api.getData<NewsStats>(`${endpoints.news}/stats`);
+    },
+
     /**
      * Holt alle News
      */

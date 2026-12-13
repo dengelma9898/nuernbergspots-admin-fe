@@ -4,12 +4,17 @@ import {
   CuratedSpotsUserRatingsSettings,
   PatchCuratedSpotDto,
 } from '../models/curated-spot';
+import { CuratedSpotStats } from '../models/platform-stats';
 import { useApi, endpoints } from '../lib/api';
 
 export function useCuratedSpotService() {
   const api = useApi();
 
   return {
+    getStats: async (): Promise<CuratedSpotStats> => {
+      return api.getData<CuratedSpotStats>(`${endpoints.curatedSpots}/stats`);
+    },
+
     listAdmin: async (): Promise<CuratedSpot[]> => {
       return api.getData<CuratedSpot[]>(endpoints.curatedSpotsAdmin);
     },

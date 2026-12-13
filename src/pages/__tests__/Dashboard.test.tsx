@@ -10,28 +10,51 @@ let usersInReviewPromiseResolve: (value: number) => void;
 let contactRequestsPromiseResolve: (value: number) => void;
 
 const mockGetPendingApprovalsCount = vi.fn();
+const mockGetBusinessStats = vi.fn();
 const mockGetBusinessUsersInReviewCount = vi.fn();
 const mockGetOpenContactRequestsCount = vi.fn();
-const mockGetAllUsers = vi.fn();
+const mockGetUsersCount = vi.fn();
+const mockGetCuratedSpotStats = vi.fn();
+const mockGetEventStats = vi.fn();
+const mockGetNewsStats = vi.fn();
 const mockNavigate = vi.fn();
 const mockLogout = vi.fn();
 
 vi.mock('../../services/userService', async () => ({
   useUserService: () => ({
     getBusinessUsersInReviewCount: mockGetBusinessUsersInReviewCount,
-    getAllUsers: mockGetAllUsers,
+    getUsersCount: mockGetUsersCount,
   }),
 }));
 
 vi.mock('../../services/businessService', async () => ({
   useBusinessService: () => ({
     getPendingApprovalsCount: mockGetPendingApprovalsCount,
+    getBusinessStats: mockGetBusinessStats,
   }),
 }));
 
 vi.mock('../../services/contactService', async () => ({
   useContactService: () => ({
     getOpenContactRequestsCount: mockGetOpenContactRequestsCount,
+  }),
+}));
+
+vi.mock('../../services/curatedSpotService', async () => ({
+  useCuratedSpotService: () => ({
+    getStats: mockGetCuratedSpotStats,
+  }),
+}));
+
+vi.mock('../../services/eventService', async () => ({
+  useEventService: () => ({
+    getStats: mockGetEventStats,
+  }),
+}));
+
+vi.mock('../../services/newsService', async () => ({
+  useNewsService: () => ({
+    getStats: mockGetNewsStats,
   }),
 }));
 
@@ -113,7 +136,35 @@ describe('Dashboard Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockGetAllUsers.mockResolvedValue([]);
+    mockGetUsersCount.mockResolvedValue(0);
+    mockGetBusinessStats.mockResolvedValue({
+      total: 12,
+      active: 9,
+      pending: 2,
+      inactive: 1,
+      withAccount: 7,
+    });
+    mockGetCuratedSpotStats.mockResolvedValue({
+      total: 20,
+      active: 18,
+      pending: 2,
+      kidsSpots: 6,
+      totalUserRatings: 45,
+      averageAdminRating: 4.5,
+      averageUserRating: 4.2,
+    });
+    mockGetEventStats.mockResolvedValue({
+      total: 30,
+      active: 27,
+      pending: 3,
+      totalFavorites: 120,
+      averageFavorites: 4,
+    });
+    mockGetNewsStats.mockResolvedValue({
+      total: 8,
+      totalViews: 400,
+      averageViews: 50,
+    });
     window.matchMedia = vi.fn().mockImplementation(() => ({
       matches: true,
       media: '',
@@ -424,6 +475,38 @@ describe('Dashboard Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Da wartet eine Menge Arbeit auf dich! 💪')).toBeTruthy();
+    });
+  });
+
+  it('loads total users via getUsersCount and renders platform KPIs', async () => {
+    mockGetPendingApprovalsCount.mockResolvedValue(0);
+    mockGetBusinessUsersInReviewCount.mockResolvedValue(0);
+    mockGetOpenContactRequestsCount.mockResolvedValue(0);
+    mockGetUsersCount.mockResolvedValue(128);
+
+    render(<Dashboard />);
+
+    await waitFor(() => {
+      expect(mockGetUsersCount).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('128 registrierte Benutzer im System 👥')).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Plattform-Kennzahlen' })).toBeTruthy();
+      expect(screen.getByText('4,5')).toBeTruthy();
+      expect(screen.getByText('4,2')).toBeTruthy();
+      expect(screen.getByText('400')).toBeTruthy();
+    });
+  });
+
+  it('isolates failing platform stat cards without crashing the dashboard', async () => {
+    mockGetPendingApprovalsCount.mockResolvedValue(0);
+    mockGetBusinessUsersInReviewCount.mockResolvedValue(0);
+    mockGetOpenContactRequestsCount.mockResolvedValue(0);
+    mockGetCuratedSpotStats.mockRejectedValue(new Error('Index missing'));
+
+    render(<Dashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Statistiken derzeit nicht verfügbar')).toBeTruthy();
+      expect(screen.getByText('400')).toBeTruthy();
     });
   });
 });

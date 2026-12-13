@@ -141,6 +141,14 @@ export function useUserService() {
       },
 
       /**
+       * Lädt die Gesamtanzahl registrierter Benutzer (serverseitige Aggregation)
+       */
+      getUsersCount: async (): Promise<number> => {
+        const result = await api.getData<{ count: number }>(`${endpoints.users}/count`);
+        return result.count;
+      },
+
+      /**
        * Lädt alle User (für Super Admin)
        */
       getAllUsers: async (): Promise<User[]> => {

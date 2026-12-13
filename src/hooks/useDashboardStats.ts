@@ -58,8 +58,8 @@ export function useDashboardStats() {
   const fetchTotalUsers = useCallback(async () => {
     try {
       setTotalUsersLoading(true);
-      const allUsers = await userService.getAllUsers();
-      setTotalUsers(allUsers.length);
+      const count = await userService.getUsersCount();
+      setTotalUsers(count);
     } catch (error) {
       console.error('Fehler beim Laden der User-Anzahl:', error);
     } finally {

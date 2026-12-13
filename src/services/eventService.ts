@@ -4,6 +4,7 @@ import {
   BulkUpdateEventCategoryResult,
 } from '../models/events';
 import { EventsListQueryParams, EventsListResponse } from '../models/events-list';
+import { EventStats } from '../models/platform-stats';
 import { serializeEventsListQuery } from '../utils/eventListQuery';
 import { useApi, endpoints } from '../lib/api';
 
@@ -44,6 +45,13 @@ export function useEventService() {
   const api = useApi();
 
   return {
+    /**
+     * Lädt aggregierte Event-Statistiken (Gesamt, aktiv, ausstehend, Favoriten)
+     */
+    getStats: async (): Promise<EventStats> => {
+      return api.getData<EventStats>(`${endpoints.events}/stats`);
+    },
+
     /**
      * Lädt alle Events
      */

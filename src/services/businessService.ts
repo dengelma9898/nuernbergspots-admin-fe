@@ -1,4 +1,5 @@
 import { Business, BusinessResponse, BusinessCustomerScans } from '../models/business';
+import { BusinessStats } from '../models/platform-stats';
 import { BusinessCategory } from '../models/business-category';
 import { useApi, endpoints } from '../lib/api';
 import { NuernbergspotsReview } from '@/models/business';
@@ -21,6 +22,13 @@ export function useBusinessService() {
           `${endpoints.businesses}/pending-approvals/count`
         );
         return result.count;
+      },
+
+      /**
+       * Lädt aggregierte Partner-Statistiken (nach Status und Account-Flag)
+       */
+      getBusinessStats: async (): Promise<BusinessStats> => {
+        return api.getData<BusinessStats>(`${endpoints.businesses}/stats`);
       },
 
       /**
