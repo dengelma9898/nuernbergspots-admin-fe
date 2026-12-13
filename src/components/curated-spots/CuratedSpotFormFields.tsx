@@ -1,5 +1,6 @@
 import { LoadingButton } from '@/components/LoadingButton';
 import { AdminRatingStars } from '@/components/curated-spots/AdminRatingStars';
+import { KidsProfileCard } from '@/components/curated-spots/KidsProfileCard';
 import { MarkdownEditor } from '@/components/ui/markdown-editor';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +34,8 @@ export type CuratedSpotFormFieldsProps = ReturnType<typeof useCuratedSpotForm>;
 
 export function CuratedSpotFormFields(props: CuratedSpotFormFieldsProps) {
   const {
+    isKids,
+    basePath,
     isEdit,
     isAdminOrSuperAdmin,
     userRole,
@@ -48,6 +51,23 @@ export function CuratedSpotFormFields(props: CuratedSpotFormFieldsProps) {
     setInstagramUrl,
     status,
     setStatus,
+    websiteUrl,
+    setWebsiteUrl,
+    kidsEnabled,
+    setKidsEnabled,
+    kidsLocationType,
+    setKidsLocationType,
+    suitableForToddlers,
+    setSuitableForToddlers,
+    suitableForSchoolKids,
+    setSuitableForSchoolKids,
+    kidsIsFree,
+    setKidsIsFree,
+    kidsIsBadWeatherTip,
+    setKidsIsBadWeatherTip,
+    kidsEquipmentTags,
+    toggleKidsEquipmentTag,
+    kidsNotificationSentAt,
     chips,
     suggestQ,
     setSuggestQ,
@@ -102,14 +122,20 @@ export function CuratedSpotFormFields(props: CuratedSpotFormFieldsProps) {
             <LoadingButton
               variant="outline"
               size="icon"
-              onClick={() => navigate('/curated-spots')}
+              onClick={() => navigate(basePath)}
               className={cn(buttonPreset)}
               aria-label="Zurück zur Liste"
             >
               <ArrowLeft className="h-4 w-4" />
             </LoadingButton>
             <h1 className="text-2xl font-bold text-foreground">
-              {isEdit ? 'Spot bearbeiten' : 'Neuer kuratierter Spot'}
+              {isKids
+                ? isEdit
+                  ? 'Kids-Spot bearbeiten'
+                  : 'Neuer Kids-Spot'
+                : isEdit
+                  ? 'Spot bearbeiten'
+                  : 'Neuer kuratierter Spot'}
             </h1>
           </motion.div>
 
@@ -356,6 +382,30 @@ export function CuratedSpotFormFields(props: CuratedSpotFormFieldsProps) {
               </CardContent>
             </Card>
 
+            {isKids && (
+              <KidsProfileCard
+                isEdit={isEdit}
+                disabled={!isAdminOrSuperAdmin}
+                status={status}
+                imageCount={existingImageUrls.length + imageFiles.length}
+                kidsEnabled={kidsEnabled}
+                setKidsEnabled={setKidsEnabled}
+                kidsLocationType={kidsLocationType}
+                setKidsLocationType={setKidsLocationType}
+                suitableForToddlers={suitableForToddlers}
+                setSuitableForToddlers={setSuitableForToddlers}
+                suitableForSchoolKids={suitableForSchoolKids}
+                setSuitableForSchoolKids={setSuitableForSchoolKids}
+                kidsIsFree={kidsIsFree}
+                setKidsIsFree={setKidsIsFree}
+                kidsIsBadWeatherTip={kidsIsBadWeatherTip}
+                setKidsIsBadWeatherTip={setKidsIsBadWeatherTip}
+                kidsEquipmentTags={kidsEquipmentTags}
+                toggleKidsEquipmentTag={toggleKidsEquipmentTag}
+                kidsNotificationSentAt={kidsNotificationSentAt}
+              />
+            )}
+
             <Card className={cn(cardPreset)}>
               <CardHeader>
                 <CardTitle className="text-foreground">Links & Medien</CardTitle>
@@ -392,6 +442,26 @@ export function CuratedSpotFormFields(props: CuratedSpotFormFieldsProps) {
                     disabled={!isAdminOrSuperAdmin}
                   />
                 </div>
+                {isKids && (
+                  <div className="space-y-2">
+                    <Label htmlFor="website-url" className="text-foreground">
+                      Website-URL
+                    </Label>
+                    <Input
+                      id="website-url"
+                      type="url"
+                      value={websiteUrl}
+                      onChange={e => setWebsiteUrl(e.target.value)}
+                      className={cn(inputPreset)}
+                      placeholder="https://…"
+                      disabled={!isAdminOrSuperAdmin}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Die App zeigt priorisiert die Website und sonst Instagram. Öffnungszeiten und
+                      Preise müssen daher nicht zusätzlich gepflegt werden.
+                    </p>
+                  </div>
+                )}
                 {isEdit && existingImageUrls.length > 0 && (
                   <div className="space-y-2">
                     <Label className="text-foreground">Vorhandene Bilder</Label>

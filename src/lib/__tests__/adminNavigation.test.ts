@@ -33,6 +33,32 @@ describe('adminNavigation', () => {
     ).toBe(false);
   });
 
+  it('does not mark curated-spots nav active on kids-spots routes', () => {
+    const curatedItem = {
+      label: 'Kuratierte Spots',
+      href: '/curated-spots',
+      icon: {} as never,
+    };
+    expect(isNavItemActive('/kids-spots', curatedItem)).toBe(false);
+    expect(isNavItemActive('/kids-spots/abc/edit', curatedItem)).toBe(false);
+  });
+
+  it('marks kids-spots nav active for list and sub routes', () => {
+    const kidsItem = { label: 'Kids-Spots', href: '/kids-spots', icon: {} as never };
+    expect(isNavItemActive('/kids-spots', kidsItem)).toBe(true);
+    expect(isNavItemActive('/kids-spots/new', kidsItem)).toBe(true);
+    expect(isNavItemActive('/curated-spots', kidsItem)).toBe(false);
+  });
+
+  it('lists the kids-spots route in the sidebar and builds its breadcrumbs', () => {
+    expect(adminNavGroups.flatMap(g => g.items).some(i => i.href === '/kids-spots')).toBe(true);
+    expect(buildBreadcrumbs('/kids-spots/new')).toEqual([
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Kids-Spots', href: '/kids-spots' },
+      { label: 'Neu' },
+    ]);
+  });
+
   it('lists the christmas-markets route in the sidebar and builds its breadcrumbs', () => {
     expect(adminNavGroups.flatMap(g => g.items).some(i => i.href === '/christmas-markets')).toBe(
       true

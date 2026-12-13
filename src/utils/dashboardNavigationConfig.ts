@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Baby,
   User,
   Calendar,
   Store,
@@ -173,6 +174,12 @@ export const dashboardNavigationSections: DashboardNavSection[] = [
         title: 'Kuratierte Spots',
         description: 'Spots anlegen, bearbeiten, freigeben und Medien hochladen (eigene API)',
         href: '/curated-spots',
+      },
+      {
+        icon: Baby,
+        title: 'Kids-Spots',
+        description: 'Kuratierte Spots als Kids-Spots qualifizieren und Kids-Profil pflegen',
+        href: '/kids-spots',
       },
       {
         icon: TreePine,

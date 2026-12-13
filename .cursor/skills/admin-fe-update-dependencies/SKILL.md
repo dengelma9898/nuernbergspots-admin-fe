@@ -48,7 +48,8 @@ Dependency-Update:
 - [ ] Schritt 2: Update (nur Minor/Patch)
 - [ ] Schritt 3: Frische Installation
 - [ ] Schritt 4: Validierung (validate + build + dev smoke)
-- [ ] Schritt 5: Bericht
+- [ ] Schritt 5: Bericht (Entwurf)
+- [ ] Schritt 6: Verifikation per SubAgent + Skill-Optimierungen
 ```
 
 ### Schritt 1: Analyse
@@ -184,7 +185,64 @@ Antwort an den User in diesem Format:
 ### Hinweise
 
 - [Breaking changes, Peer-Dependency-Warnungen, manuelle Schritte]
+
+### SubAgent-Verifikation
+
+- Ergebnis: bestanden | Abweichungen (siehe Schritt 6)
+- Abweichungen: [Liste oder „keine"]
+
+### Vorschläge zur Skill-Optimierung
+
+- [Vorschlag + Begründung oder „keine"]
 ```
+
+### Schritt 6: Verifikation per SubAgent
+
+Nach Schritt 5 (Bericht-Entwurf) die eigene Ausführung **unabhängig** prüfen lassen. Der SubAgent kennt den Chat-Kontext nicht — der Prompt muss selbsttragend sein.
+
+**Start:** `Task` mit `subagent_type: "generalPurpose"`, `run_in_background: false`, Description „Verifikation Dependency-Update".
+
+**Regeln:**
+
+- Genau **ein** SubAgent pro Skill-Durchlauf, erst starten, wenn Update und Validierung abgeschlossen sind
+- SubAgent ist **read-only** für Repo-Dateien: kein Edit, kein `npm update`/`npm install`, kein `git commit`/`checkout`/`reset`; ausgeführt werden dürfen nur Lese-Befehle und `npm run validate`
+- Der SubAgent ändert die `SKILL.md` **nie**; Optimierungen werden nur vorgeschlagen — der User entscheidet
+- Fehlschläge aus der Verifikation (Verstoß gegen Scope, rotes `validate`) **zuerst beheben**, dann Schritt 6 wiederholen (max. 1 Wiederholung); danach im Bericht offen ausweisen
+
+**Prompt-Template** (Platzhalter ersetzen):
+
+```
+Du verifizierst einen abgeschlossenen Dependency-Update-Durchlauf im Repo /Users/dengelma/develop/nuernbergspots/admin-fe. Antworte auf Deutsch. Ändere KEINE Dateien und führe weder npm update/install noch git commit/checkout/reset aus.
+
+1. Lies .cursor/skills/admin-fe-update-dependencies/SKILL.md vollständig.
+2. Prüfe den Diff (`git diff --stat`, `git diff package.json`, Lockfile-Änderungen) gegen den Skill:
+   - Nur Minor/Patch-Updates; keine Major-Sprünge (alt → neu je Paket vergleichen)
+   - Keine neuen/geänderten overrides/resolutions; overrides.protobufjs unverändert
+   - Keine --force/--legacy-peer-deps-Spuren, keine deaktivierten Tests, keine pauschalen ESLint-ignores
+   - package.json-Ranges und Lockfile konsistent (Lockfile-Diff plausibel zu den gemeldeten Paketen)
+3. Führe `npm run validate` erneut aus und melde das Ergebnis je Schritt (type-check, lint, format:check, test).
+4. Vergleiche den folgenden Bericht mit dem tatsächlichen Diff (fehlende/falsche Pakete, falsche Versionsangaben, zu Unrecht abgehakte Checkboxen):
+<BERICHT-ENTWURF>
+5. Prüfe, ob der Skill selbst Lücken, Widersprüche, veraltete Befehle oder unnötige Schritte hatte, die beim Durchlauf aufgefallen sind (z. B. Befehl funktioniert nicht, Schritt unklar, fehlender Fehlerfall).
+
+Antwortformat:
+## Verifikation
+- Ergebnis: bestanden | Abweichungen
+- Scope-Check: [Befund]
+- validate: [Ergebnis je Schritt]
+- Bericht vs. Diff: [Befund]
+## Abweichungen
+- [Datei/Paket — Problem — empfohlene Korrektur] (oder „keine")
+## Skill-Optimierungen
+- [Abschnitt der SKILL.md — konkreter Änderungsvorschlag — Begründung] (oder „keine")
+Nur belegbare Punkte nennen, keine Spekulation.
+```
+
+**Auswertung durch den Haupt-Agent:**
+
+1. Abweichungen beheben bzw. begründen
+2. SubAgent-Ergebnis und Skill-Optimierungen **unverändert** in die Abschnitte „SubAgent-Verifikation" und „Vorschläge zur Skill-Optimierung" des Berichts übernehmen
+3. Optimierungen **nicht** selbst in die `SKILL.md` einarbeiten — nur dem User vorschlagen
 
 ## Projekt-Referenz
 
@@ -216,4 +274,5 @@ Agent:
 2. `npm outdated` → Major-Kandidaten listen
 3. `npm update` oder `ncu -u --target minor` + `npm install`
 4. `npm ci` → `npm run validate` (muss grün sein) → `npm run build` → Dev-Smoke
-5. Bericht mit aktualisierten und ausgeklammerten Paketen; bei Test-/Lint-Fixes kurz dokumentieren
+5. Bericht-Entwurf mit aktualisierten und ausgeklammerten Paketen; bei Test-/Lint-Fixes kurz dokumentieren
+6. SubAgent verifiziert Durchlauf (Schritt 6) → Ergebnis und Skill-Optimierungsvorschläge in den Bericht übernehmen

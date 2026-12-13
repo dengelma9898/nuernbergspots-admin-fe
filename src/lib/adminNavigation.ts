@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Baby,
   BarChart,
   Briefcase,
   Calendar,
@@ -80,6 +81,7 @@ export const adminNavGroups: AdminNavGroup[] = [
     title: 'Kuratierte Inhalte',
     items: [
       { label: 'Kuratierte Spots', href: '/curated-spots', icon: MapPin },
+      { label: 'Kids-Spots', href: '/kids-spots', icon: Baby },
       { label: 'Weihnachtsmärkte', href: '/christmas-markets', icon: TreePine },
       { label: 'Spot-Bewertungen', href: '/curated-spots/settings', icon: Star },
       { label: 'Spot-Keywords', href: '/spot-keywords', icon: Sparkles },
@@ -141,6 +143,7 @@ export const routeSegmentLabels: Record<string, string> = {
   'easter-egg-hunt': 'Ostereiersuche',
   'taxi-stands': 'Taxistandorte',
   'curated-spots': 'Kuratierte Spots',
+  'kids-spots': 'Kids-Spots',
   'christmas-markets': 'Weihnachtsmärkte',
   settings: 'Einstellungen',
   'spot-keywords': 'Spot-Keywords',

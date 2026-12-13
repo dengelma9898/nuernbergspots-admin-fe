@@ -116,6 +116,7 @@ Major-Upgrade (ein Paket):
 - [ ] Schritt 5: Frische Installation
 - [ ] Schritt 6: Validierung (validate + build + dev smoke)
 - [ ] Schritt 7: Plan aktualisieren; fertig oder nächstes Paket planen
+- [ ] Schritt 8: Verifikation per SubAgent + Skill-Optimierungen
 ```
 
 ### Schritt 0: Migrationsplan (Gate zuerst)
@@ -235,6 +236,56 @@ In der Plan-Datei für das bearbeitete Paket:
 - Abschlussbericht: Migration **fertig**
 - Hinweis: Erst ab diesem Zeitpunkt ist eine **neue** universelle Analyse und ein neues Markdown erlaubt
 
+### Schritt 8: Verifikation per SubAgent
+
+Nach Schritt 7 den Durchlauf **unabhängig** prüfen lassen. Der SubAgent kennt den Chat-Kontext nicht — der Prompt muss selbsttragend sein.
+
+**Start:** `Task` mit `subagent_type: "generalPurpose"`, `run_in_background: false`, Description „Verifikation Major-Update".
+
+**Regeln:**
+
+- Genau **ein** SubAgent pro Skill-Durchlauf, erst starten, wenn Upgrade, Plan-Update und Validierung abgeschlossen sind
+- SubAgent ist **read-only** für Repo-Dateien: kein Edit, kein `npm update`/`npm install`, kein `git commit`/`checkout`/`reset`; ausgeführt werden dürfen nur Lese-Befehle und `npm run validate`
+- Der SubAgent ändert die `SKILL.md` und die Plan-Datei **nie**; Optimierungen werden nur vorgeschlagen — der User entscheidet
+- Fehlschläge aus der Verifikation (Verstoß gegen Scope, Plan-Inkonsistenz, rotes `validate`) **zuerst beheben**, dann Schritt 8 wiederholen (max. 1 Wiederholung); danach im Bericht offen ausweisen
+
+**Prompt-Template** (Platzhalter ersetzen):
+
+```
+Du verifizierst einen abgeschlossenen Major-Dependency-Update-Durchlauf im Repo /Users/dengelma/develop/nuernbergspots/admin-fe. Antworte auf Deutsch. Ändere KEINE Dateien und führe weder npm update/install noch git commit/checkout/reset aus.
+
+1. Lies .cursor/skills/admin-fe-major-dependency-updates/SKILL.md vollständig.
+2. Prüfe den Diff (`git diff --stat`, `git diff package.json`, Lockfile-Änderungen) gegen den Skill:
+   - Genau EIN Major-Upgrade im Diff (alt → neu je Paket vergleichen); Lockfile plausibel dazu
+   - Plan-Datei .cursor/plans/MAJOR-UPDATES-*-<status>.md: genau ein Paket auf done/blocked geändert; Status-Suffix im Dateinamen passend (in-progress solange open-Einträge existieren; fertig nur wenn alle done/blocked)
+   - Höchstens eine MAJOR-UPDATES-*-in-progress.md; kein neues Markdown bei bestehendem Plan
+   - Breaking Changes und Migrationsschritte im Plan dokumentiert
+   - Neue/geänderte overrides/resolutions nur mit dokumentierter Begründung im Plan
+   - Keine --force/--legacy-peer-deps-Spuren, keine deaktivierten Tests, keine pauschalen ESLint-ignores
+3. Führe `npm run validate` erneut aus und melde das Ergebnis je Schritt (type-check, lint, format:check, test).
+4. Vergleiche den folgenden Bericht mit dem tatsächlichen Diff und dem Plan (falsche Versionsangaben, zu Unrecht abgehakte Checkboxen, Plan-Eintrag `alt → neu` und Validierungs-Checkliste stimmen nicht mit Diff überein):
+<BERICHT-ENTWURF>
+5. Prüfe, ob der Skill selbst Lücken, Widersprüche, veraltete Befehle oder unnötige Schritte hatte, die beim Durchlauf aufgefallen sind (z. B. Befehl funktioniert nicht, Schritt unklar, fehlender Fehlerfall).
+
+Antwortformat:
+## Verifikation
+- Ergebnis: bestanden | Abweichungen
+- Scope-/Plan-Check: [Befund]
+- validate: [Ergebnis je Schritt]
+- Bericht vs. Diff/Plan: [Befund]
+## Abweichungen
+- [Datei/Paket — Problem — empfohlene Korrektur] (oder „keine")
+## Skill-Optimierungen
+- [Abschnitt der SKILL.md — konkreter Änderungsvorschlag — Begründung] (oder „keine")
+Nur belegbare Punkte nennen, keine Spekulation.
+```
+
+**Auswertung durch den Haupt-Agent:**
+
+1. Abweichungen beheben bzw. begründen
+2. SubAgent-Ergebnis und Skill-Optimierungen **unverändert** in die Abschnitte „SubAgent-Verifikation" und „Vorschläge zur Skill-Optimierung" des Berichts übernehmen
+3. Optimierungen **nicht** selbst in die `SKILL.md` einarbeiten — nur dem User vorschlagen
+
 ## Bericht an den User
 
 ```markdown
@@ -265,6 +316,15 @@ In der Plan-Datei für das bearbeitete Paket:
 ### Hinweise
 
 - [Peer-Deps, manuelle Follow-ups]
+
+### SubAgent-Verifikation
+
+- Ergebnis: bestanden | Abweichungen (siehe Schritt 8)
+- Abweichungen: [Liste oder „keine"]
+
+### Vorschläge zur Skill-Optimierung
+
+- [Vorschlag + Begründung oder „keine"]
 ```
 
 Wenn **fertig**: explizit schreiben, dass der Migrationsplan vollständig abgearbeitet ist — erst dann kann der Skill das Projekt erneut analysieren und einen neuen Plan anlegen.

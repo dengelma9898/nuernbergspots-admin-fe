@@ -61,6 +61,10 @@ describe('CuratedSpotList', () => {
         },
         videoUrl: null,
         instagramUrl: null,
+        websiteUrl: null,
+        kidsProfile: null,
+        isKidsSpot: false,
+        kidsNotificationSentAt: null,
         status: 'PENDING',
         isDeleted: false,
         createdAt: '2024-01-01',
@@ -77,6 +81,8 @@ describe('CuratedSpotList', () => {
       expect(screen.getByText('Test-Spot')).toBeTruthy();
     });
     expect(screen.getByText('Ausstehend')).toBeTruthy();
+    // Kids-Pflege liegt ausschließlich unter /kids-spots
+    expect(screen.queryByText('Kids-Spot')).toBeNull();
   });
 
   it('shows empty state when no spots', async () => {

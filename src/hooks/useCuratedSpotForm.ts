@@ -7,10 +7,20 @@ import { useSpotKeywordService } from '@/services/spotKeywordService';
 import { useUserService } from '@/services/userService';
 import { useAuth } from '@/contexts/AuthContext';
 import type { BusinessAddress } from '@/models/business-address';
-import { CuratedSpotStatus, PatchCuratedSpotDto } from '@/models/curated-spot';
+import {
+  CuratedSpotStatus,
+  KidsEquipmentTag,
+  KidsLocationType,
+  KidsProfile,
+  PatchCuratedSpotDto,
+} from '@/models/curated-spot';
+import { KIDS_AGE_GROUP_ERROR, isKidsEquipmentTag, isKidsLocationType } from '@/lib/kidsSpots';
 import { SpotKeyword } from '@/models/spot-keyword';
 import { UserType } from '@/models/users';
 import { LocationResult } from '@/components/ui/LocationSearch';
+
+/** `kids` = eigene Route `/kids-spots` (Kids-Profil + Website); `curated` = bestehendes Formular. */
+export type CuratedSpotFormVariant = 'curated' | 'kids';
 
 type Chip = { kind: 'id'; id: string; label: string } | { kind: 'new'; label: string };
 
@@ -80,9 +90,11 @@ export function formatAdminRatedAt(iso: string | null | undefined): string | nul
   }
 }
 
-export function useCuratedSpotForm() {
+export function useCuratedSpotForm(variant: CuratedSpotFormVariant = 'curated') {
   const { id: spotId } = useParams<{ id: string }>();
   const isEdit = Boolean(spotId);
+  const isKids = variant === 'kids';
+  const basePath = isKids ? '/kids-spots' : '/curated-spots';
   const navigate = useNavigate();
 
   const curatedSpotService = useCuratedSpotService();
@@ -114,6 +126,17 @@ export function useCuratedSpotForm() {
   const [videoUrl, setVideoUrl] = useState('');
   const [instagramUrl, setInstagramUrl] = useState('');
   const [status, setStatus] = useState<CuratedSpotStatus>('PENDING');
+
+  /** Nur Kids-Variante. In der Kids-Route startet ein Spot immer als Kids-Spot (Qualifizierung). */
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [kidsEnabled, setKidsEnabled] = useState(isKids);
+  const [kidsLocationType, setKidsLocationType] = useState<KidsLocationType>('INDOOR');
+  const [suitableForToddlers, setSuitableForToddlers] = useState(false);
+  const [suitableForSchoolKids, setSuitableForSchoolKids] = useState(false);
+  const [kidsIsFree, setKidsIsFree] = useState(false);
+  const [kidsIsBadWeatherTip, setKidsIsBadWeatherTip] = useState(false);
+  const [kidsEquipmentTags, setKidsEquipmentTags] = useState<KidsEquipmentTag[]>([]);
+  const [kidsNotificationSentAt, setKidsNotificationSentAt] = useState<string | null>(null);
 
   const [chips, setChips] = useState<Chip[]>([]);
   const [suggestQ, setSuggestQ] = useState('');
@@ -162,6 +185,22 @@ export function useCuratedSpotForm() {
       setStatus(spot.status);
       setExistingImageUrls(spot.imageUrls || []);
 
+      if (isKids) {
+        const profile = spot.kidsProfile ?? null;
+        setWebsiteUrl(spot.websiteUrl ?? '');
+        // Spot ohne Profil wird in der Kids-Route qualifiziert -> Schalter aktiv mit Standardwerten.
+        setKidsEnabled(true);
+        setKidsLocationType(
+          profile && isKidsLocationType(profile.locationType) ? profile.locationType : 'INDOOR'
+        );
+        setSuitableForToddlers(profile?.suitableForToddlers ?? false);
+        setSuitableForSchoolKids(profile?.suitableForSchoolKids ?? false);
+        setKidsIsFree(profile?.isFree ?? false);
+        setKidsIsBadWeatherTip(profile?.isBadWeatherTip ?? false);
+        setKidsEquipmentTags((profile?.equipmentTags ?? []).filter(isKidsEquipmentTag));
+        setKidsNotificationSentAt(spot.kidsNotificationSentAt ?? null);
+      }
+
       const rawAddr = spot.address;
       const normalized: BusinessAddress = {
         street: rawAddr?.street ?? '',
@@ -198,11 +237,11 @@ export function useCuratedSpotForm() {
       // eslint-disable-next-line no-console
       console.error('Fehler beim Laden des Spots:', error);
       showUserFriendlyError(error, toast, undefined, 'generic');
-      navigate('/curated-spots');
+      navigate(basePath);
     } finally {
       setLoadingSpot(false);
     }
-  }, [spotId, navigate]);
+  }, [spotId, navigate, basePath, isKids]);
 
   useEffect(() => {
     loadUserRole();
@@ -297,6 +336,24 @@ export function useCuratedSpotForm() {
     });
   };
 
+  const toggleKidsEquipmentTag = (tag: KidsEquipmentTag) => {
+    setKidsEquipmentTags(prev =>
+      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const buildKidsProfile = (): KidsProfile | null => {
+    if (!kidsEnabled) return null;
+    return {
+      locationType: kidsLocationType,
+      suitableForToddlers,
+      suitableForSchoolKids,
+      isFree: kidsIsFree,
+      isBadWeatherTip: kidsIsBadWeatherTip,
+      equipmentTags: [...kidsEquipmentTags],
+    };
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving || !isAdminOrSuperAdmin) return;
@@ -312,6 +369,16 @@ export function useCuratedSpotForm() {
     if (!isValidHttpUrl(videoUrl) || !isValidHttpUrl(instagramUrl)) {
       toast.error('Video- oder Instagram-URL ist ungültig.');
       return;
+    }
+    if (isKids) {
+      if (!isValidHttpUrl(websiteUrl)) {
+        toast.error('Website-URL ist ungültig.');
+        return;
+      }
+      if (kidsEnabled && !suitableForToddlers && !suitableForSchoolKids) {
+        toast.error(KIDS_AGE_GROUP_ERROR);
+        return;
+      }
     }
     if (!isAddressComplete(address)) {
       toast.error(
@@ -340,6 +407,8 @@ export function useCuratedSpotForm() {
       setSaving(true);
 
       if (!isEdit) {
+        // Kids-Variante: Beim Anlegen ist das Profil Pflicht (Schalter ist dort nicht bedienbar).
+        const kidsProfileForCreate = isKids ? buildKidsProfile() : null;
         const created = await curatedSpotServiceRef.current.create({
           name: name.trim(),
           descriptionMarkdown: descriptionMarkdown.trim(),
@@ -348,6 +417,8 @@ export function useCuratedSpotForm() {
           newKeywordNames: newKeywordNames.length ? newKeywordNames : undefined,
           videoUrl: videoUrl.trim() || undefined,
           instagramUrl: instagramUrl.trim() || undefined,
+          ...(isKids && websiteUrl.trim() ? { websiteUrl: websiteUrl.trim() } : {}),
+          ...(kidsProfileForCreate ? { kidsProfile: kidsProfileForCreate } : {}),
           status,
           ...(adminRatingDraft != null && adminRatingDraft >= 1 && adminRatingDraft <= 5
             ? { adminRating: adminRatingDraft }
@@ -366,7 +437,7 @@ export function useCuratedSpotForm() {
           title: 'Spot angelegt',
           description: `ID: ${spot.id}`,
         });
-        navigate(`/curated-spots/${spot.id}/edit`);
+        navigate(`${basePath}/${spot.id}/edit`);
         return;
       }
 
@@ -381,6 +452,12 @@ export function useCuratedSpotForm() {
         instagramUrl: instagramUrl.trim() || null,
         keywordIds,
       };
+      if (isKids) {
+        // Immer mitsenden (Objekt oder null); die normale Variante sendet beide Felder nie,
+        // damit ein normales Bearbeiten Profil/Website nicht verändert.
+        patchBody.kidsProfile = buildKidsProfile();
+        patchBody.websiteUrl = websiteUrl.trim() || null;
+      }
       if (newKeywordNames.length > 0) {
         patchBody.newKeywordNames = newKeywordNames;
       }
@@ -409,6 +486,11 @@ export function useCuratedSpotForm() {
         title: 'Spot gespeichert',
         description: 'Änderungen wurden übernommen.',
       });
+      if (isKids && !kidsEnabled) {
+        // Profil entfernt: Spot ist kein Kids-Spot mehr und gehört nicht mehr in diese Liste.
+        navigate(basePath);
+        return;
+      }
       await loadSpot();
     } catch (error) {
       showUserFriendlyError(error, toast, undefined, 'generic');
@@ -418,6 +500,9 @@ export function useCuratedSpotForm() {
   };
 
   return {
+    variant,
+    isKids,
+    basePath,
     spotId,
     isEdit,
     isAdminOrSuperAdmin,
@@ -437,6 +522,23 @@ export function useCuratedSpotForm() {
     setInstagramUrl,
     status,
     setStatus,
+    websiteUrl,
+    setWebsiteUrl,
+    kidsEnabled,
+    setKidsEnabled,
+    kidsLocationType,
+    setKidsLocationType,
+    suitableForToddlers,
+    setSuitableForToddlers,
+    suitableForSchoolKids,
+    setSuitableForSchoolKids,
+    kidsIsFree,
+    setKidsIsFree,
+    kidsIsBadWeatherTip,
+    setKidsIsBadWeatherTip,
+    kidsEquipmentTags,
+    toggleKidsEquipmentTag,
+    kidsNotificationSentAt,
     chips,
     setChips,
     suggestQ,

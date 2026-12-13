@@ -51,6 +51,10 @@ describe('curatedSpotService', () => {
     address: sampleAddress,
     videoUrl: null as string | null,
     instagramUrl: null as string | null,
+    websiteUrl: null as string | null,
+    kidsProfile: null,
+    isKidsSpot: false,
+    kidsNotificationSentAt: null as string | null,
     status: 'PENDING' as const,
     isDeleted: false,
     createdAt: '2024-01-01',
@@ -91,6 +95,43 @@ describe('curatedSpotService', () => {
     const spot = await service.patch('spot-1', body);
     expect(mockApi.patchData).toHaveBeenCalledWith('/curated-spots/spot-1', body);
     expect(spot).toEqual(sampleSpot);
+  });
+
+  const kidsProfile = {
+    locationType: 'OUTDOOR' as const,
+    suitableForToddlers: true,
+    suitableForSchoolKids: true,
+    isFree: true,
+    isBadWeatherTip: false,
+    equipmentTags: ['STROLLER_FRIENDLY' as const, 'STEP_FREE_ACCESS' as const],
+  };
+
+  it('create sends websiteUrl and kidsProfile to /curated-spots', async () => {
+    mockApi.postData.mockResolvedValue({ ...sampleSpot, kidsProfile, isKidsSpot: true });
+    const dto = {
+      name: 'Spielplatz',
+      descriptionMarkdown: 'Hi',
+      address: sampleAddress,
+      websiteUrl: 'https://beispiel.de',
+      kidsProfile,
+    };
+    await service.create(dto);
+    expect(mockApi.postData).toHaveBeenCalledWith('/curated-spots', dto);
+  });
+
+  it('patch with kidsProfile null removes the profile via the existing endpoint', async () => {
+    mockApi.patchData.mockResolvedValue(sampleSpot);
+    const body = { kidsProfile: null, websiteUrl: null };
+    await service.patch('spot-1', body);
+    expect(mockApi.patchData).toHaveBeenCalledWith('/curated-spots/spot-1', body);
+    expect(mockApi.getData).not.toHaveBeenCalled();
+  });
+
+  it('patch with kidsProfile replaces the profile completely', async () => {
+    mockApi.patchData.mockResolvedValue({ ...sampleSpot, kidsProfile, isKidsSpot: true });
+    const body = { kidsProfile, websiteUrl: 'https://beispiel.de' };
+    await service.patch('spot-1', body);
+    expect(mockApi.patchData).toHaveBeenCalledWith('/curated-spots/spot-1', body);
   });
 
   it('delete calls DELETE /curated-spots/:id', async () => {

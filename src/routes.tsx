@@ -49,6 +49,8 @@ import { TaxiStandForm } from './pages/taxi-stands/TaxiStandForm';
 import { CuratedSpotList } from '@/pages/curated-spots/CuratedSpotList';
 import { CuratedSpotForm } from '@/pages/curated-spots/CuratedSpotForm';
 import { CuratedSpotsUserRatingsSettingsPage } from '@/pages/curated-spots/CuratedSpotsUserRatingsSettingsPage';
+import { KidsSpotList } from '@/pages/kids-spots/KidsSpotList';
+import { KidsSpotForm } from '@/pages/kids-spots/KidsSpotForm';
 import { SpotKeywordManagement } from '@/pages/spot-keywords/SpotKeywordManagement';
 import { ChristmasMarketList } from '@/pages/christmas-markets/ChristmasMarketList';
 import { ChristmasMarketForm } from '@/pages/christmas-markets/ChristmasMarketForm';
@@ -118,6 +120,9 @@ export function AppRoutes() {
           <Route path="/curated-spots/settings" element={<CuratedSpotsUserRatingsSettingsPage />} />
           <Route path="/curated-spots/new" element={<CuratedSpotForm />} />
           <Route path="/curated-spots/:id/edit" element={<CuratedSpotForm />} />
+          <Route path="/kids-spots" element={<KidsSpotList />} />
+          <Route path="/kids-spots/new" element={<KidsSpotForm />} />
+          <Route path="/kids-spots/:id/edit" element={<KidsSpotForm />} />
           <Route path="/spot-keywords" element={<SpotKeywordManagement />} />
           <Route path="/christmas-markets" element={<ChristmasMarketList />} />
           <Route path="/christmas-markets/new" element={<ChristmasMarketForm />} />
