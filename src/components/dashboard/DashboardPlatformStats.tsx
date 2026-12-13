@@ -55,9 +55,12 @@ function PlatformStatCard({
         </div>
 
         {error ? (
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Statistiken derzeit nicht verfügbar
-          </p>
+          <div className="space-y-1">
+            <span className="text-2xl sm:text-3xl font-bold text-muted-foreground">–</span>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Statistiken derzeit nicht verfügbar
+            </p>
+          </div>
         ) : (
           <>
             <div className="flex items-baseline gap-2 mb-3">
@@ -136,7 +139,7 @@ export function DashboardPlatformStats({
               value: formatStatAverage(curatedSpots.data?.averageAdminRating),
             },
             {
-              label: 'Ø Spot-Bewertung',
+              label: 'Ø Nutzerbewertung',
               value: formatStatAverage(curatedSpots.data?.averageUserRating),
             },
           ]}

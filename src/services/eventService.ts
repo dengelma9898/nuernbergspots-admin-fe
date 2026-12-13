@@ -48,7 +48,7 @@ export function useEventService() {
     /**
      * Lädt aggregierte Event-Statistiken (Gesamt, aktiv, ausstehend, Favoriten)
      */
-    getStats: async (): Promise<EventStats> => {
+    getEventStats: async (): Promise<EventStats> => {
       return api.getData<EventStats>(`${endpoints.events}/stats`);
     },
 

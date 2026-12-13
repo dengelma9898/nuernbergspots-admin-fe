@@ -11,7 +11,7 @@ export function useCuratedSpotService() {
   const api = useApi();
 
   return {
-    getStats: async (): Promise<CuratedSpotStats> => {
+    getCuratedSpotStats: async (): Promise<CuratedSpotStats> => {
       return api.getData<CuratedSpotStats>(`${endpoints.curatedSpots}/stats`);
     },
 

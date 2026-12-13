@@ -37,7 +37,7 @@ describe('Platform Stats API Services', () => {
     expect(response).toEqual(stats);
   });
 
-  it('curatedSpotService.getStats calls GET /curated-spots/stats', async () => {
+  it('curatedSpotService.getCuratedSpotStats calls GET /curated-spots/stats', async () => {
     const stats = {
       total: 12,
       active: 10,
@@ -49,25 +49,25 @@ describe('Platform Stats API Services', () => {
     };
     mockGetData.mockResolvedValue(stats);
     const { result } = renderHook(() => useCuratedSpotService());
-    const response = await result.current.getStats();
+    const response = await result.current.getCuratedSpotStats();
     expect(mockGetData).toHaveBeenCalledWith('/curated-spots/stats');
     expect(response).toEqual(stats);
   });
 
-  it('eventService.getStats calls GET /events/stats', async () => {
+  it('eventService.getEventStats calls GET /events/stats', async () => {
     const stats = { total: 25, active: 22, pending: 3, totalFavorites: 90, averageFavorites: 3.6 };
     mockGetData.mockResolvedValue(stats);
     const { result } = renderHook(() => useEventService());
-    const response = await result.current.getStats();
+    const response = await result.current.getEventStats();
     expect(mockGetData).toHaveBeenCalledWith('/events/stats');
     expect(response).toEqual(stats);
   });
 
-  it('newsService.getStats calls GET /news/stats', async () => {
+  it('newsService.getNewsStats calls GET /news/stats', async () => {
     const stats = { total: 5, totalViews: 150, averageViews: 30 };
     mockGetData.mockResolvedValue(stats);
     const { result } = renderHook(() => useNewsService());
-    const response = await result.current.getStats();
+    const response = await result.current.getNewsStats();
     expect(mockGetData).toHaveBeenCalledWith('/news/stats');
     expect(response).toEqual(stats);
   });

@@ -42,19 +42,19 @@ vi.mock('../../services/contactService', async () => ({
 
 vi.mock('../../services/curatedSpotService', async () => ({
   useCuratedSpotService: () => ({
-    getStats: mockGetCuratedSpotStats,
+    getCuratedSpotStats: mockGetCuratedSpotStats,
   }),
 }));
 
 vi.mock('../../services/eventService', async () => ({
   useEventService: () => ({
-    getStats: mockGetEventStats,
+    getEventStats: mockGetEventStats,
   }),
 }));
 
 vi.mock('../../services/newsService', async () => ({
   useNewsService: () => ({
-    getStats: mockGetNewsStats,
+    getNewsStats: mockGetNewsStats,
   }),
 }));
 

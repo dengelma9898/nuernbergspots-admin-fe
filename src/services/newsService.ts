@@ -9,7 +9,7 @@ export function useNewsService() {
     /**
      * Lädt aggregierte News-Statistiken (Beiträge und Views)
      */
-    getStats: async (): Promise<NewsStats> => {
+    getNewsStats: async (): Promise<NewsStats> => {
       return api.getData<NewsStats>(`${endpoints.news}/stats`);
     },
 

@@ -83,6 +83,7 @@ describe('DashboardPlatformStats', () => {
       />
     );
 
+    expect(screen.getAllByText('–')).toHaveLength(2);
     expect(screen.getAllByText('Statistiken derzeit nicht verfügbar')).toHaveLength(2);
     expect(screen.getByText('50')).toBeTruthy();
   });

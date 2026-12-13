@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { useBusinessService } from '@/services/businessService';
 import { useCuratedSpotService } from '@/services/curatedSpotService';
 import { useEventService } from '@/services/eventService';
@@ -24,6 +24,20 @@ const initialSlot = <T>(): PlatformStatSlot<T> => ({
   error: false,
 });
 
+async function loadStatSlot<T>(
+  fetcher: () => Promise<T>,
+  setSlot: Dispatch<SetStateAction<PlatformStatSlot<T>>>,
+  errorLabel: string
+): Promise<void> {
+  try {
+    const data = await fetcher();
+    setSlot({ data, loading: false, error: false });
+  } catch (error) {
+    console.error(`Fehler beim Laden der ${errorLabel}:`, error);
+    setSlot({ data: null, loading: false, error: true });
+  }
+}
+
 export function usePlatformStats(): PlatformStatsState {
   const [businesses, setBusinesses] = useState<PlatformStatSlot<BusinessStats>>(initialSlot);
   const [curatedSpots, setCuratedSpots] = useState<PlatformStatSlot<CuratedSpotStats>>(initialSlot);
@@ -36,55 +50,23 @@ export function usePlatformStats(): PlatformStatsState {
   const newsService = useNewsService();
   const isInitialMount = useRef(true);
 
-  const fetchBusinesses = useCallback(async () => {
-    try {
-      const data = await businessService.getBusinessStats();
-      setBusinesses({ data, loading: false, error: false });
-    } catch (error) {
-      console.error('Fehler beim Laden der Partner-Statistiken:', error);
-      setBusinesses({ data: null, loading: false, error: true });
-    }
-  }, [businessService]);
-
-  const fetchCuratedSpots = useCallback(async () => {
-    try {
-      const data = await curatedSpotService.getStats();
-      setCuratedSpots({ data, loading: false, error: false });
-    } catch (error) {
-      console.error('Fehler beim Laden der Curated-Spots-Statistiken:', error);
-      setCuratedSpots({ data: null, loading: false, error: true });
-    }
-  }, [curatedSpotService]);
-
-  const fetchEvents = useCallback(async () => {
-    try {
-      const data = await eventService.getStats();
-      setEvents({ data, loading: false, error: false });
-    } catch (error) {
-      console.error('Fehler beim Laden der Event-Statistiken:', error);
-      setEvents({ data: null, loading: false, error: true });
-    }
-  }, [eventService]);
-
-  const fetchNews = useCallback(async () => {
-    try {
-      const data = await newsService.getStats();
-      setNews({ data, loading: false, error: false });
-    } catch (error) {
-      console.error('Fehler beim Laden der News-Statistiken:', error);
-      setNews({ data: null, loading: false, error: true });
-    }
-  }, [newsService]);
-
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      void fetchBusinesses();
-      void fetchCuratedSpots();
-      void fetchEvents();
-      void fetchNews();
+      void loadStatSlot(
+        () => businessService.getBusinessStats(),
+        setBusinesses,
+        'Partner-Statistiken'
+      );
+      void loadStatSlot(
+        () => curatedSpotService.getCuratedSpotStats(),
+        setCuratedSpots,
+        'Curated-Spots-Statistiken'
+      );
+      void loadStatSlot(() => eventService.getEventStats(), setEvents, 'Event-Statistiken');
+      void loadStatSlot(() => newsService.getNewsStats(), setNews, 'News-Statistiken');
     }
-  }, [fetchBusinesses, fetchCuratedSpots, fetchEvents, fetchNews]);
+  }, [businessService, curatedSpotService, eventService, newsService]);
 
   return { businesses, curatedSpots, events, news };
 }
