@@ -1,3 +1,11 @@
+> [!CAUTION]
+> **ARCHIVED — MOVED TO MONOREPO**
+>
+> This standalone repository is obsolete and read-only. Active development has moved to **`https://github.com/dengelma9898/nuernbergspots`** under **`admin-fe/`**.
+> Do not make changes here.
+
+---
+
 # NürnbergSpots Admin Frontend
 
 Admin-Dashboard für NürnbergSpots — React 19, TypeScript, Tailwind CSS, shadcn/ui, Firebase Auth.
